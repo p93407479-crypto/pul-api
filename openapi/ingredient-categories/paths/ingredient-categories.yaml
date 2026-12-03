@@ -1,0 +1,120 @@
+get:
+  tags:
+    - Categories
+  summary: Получить список категорий
+  description: |
+    Возвращает все доступные пользователю категории (системные и пользовательские)
+    с количеством его ингредиентов в каждой. Категории отсортированы по алфавиту.
+    Пагинация не применяется: количество системных категорий фиксировано,
+    а пользовательских может быть не более 100.
+  operationId: listCategories
+  responses:
+    "200":
+      description: Список категорий успешно получен
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/CategoriesListResponse.yaml
+          examples:
+            default:
+              summary: Стандартный ответ со списком
+              value:
+                data:
+                  - id: 123e4567-e89b-12d3-a456-426614174000
+                    name: Молочные продукты
+                    isSystem: true
+                    ingredientCount: 15
+                  - id: 234e5678-e89b-12d3-a456-426614174003
+                    name: Овощи
+                    isSystem: true
+                    ingredientCount: 42
+                  - id: 345e6789-e89b-12d3-a456-426614174004
+                    name: Спортпит
+                    isSystem: false
+                    ingredientCount: 4
+            systemOnly:
+              summary: Только системные категории (новый пользователь)
+              value:
+                data:
+                  - id: 123e4567-e89b-12d3-a456-426614174000
+                    name: Молочные продукты
+                    isSystem: true
+                    ingredientCount: 0
+    "429":
+      $ref: ../../common/errors/TooManyRequests.yaml
+    "500":
+      $ref: ../../common/errors/InternalServerError.yaml
+  security: []
+
+post:
+  tags:
+    - Categories
+  summary: Создать пользовательскую категорию
+  description: |
+    Создаёт новую пользовательскую категорию ингредиентов (`isSystem: false`).
+
+    **Требования:**
+    - Название не может быть пустым или состоять только из пробелов
+    - Название должно быть уникальным среди всех доступных категорий (как системных, так и пользовательских)
+    - Пользователь может создать не более 100 своих категорий (системные категории в лимит не входят)
+  operationId: createCategory
+  parameters:
+    - $ref: ../../common/parameters/IdempotencyKey.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/CreateCategoryRequest.yaml
+        examples:
+          default:
+            summary: Создание пользовательской категории
+            value:
+              name: Спортпит
+          withSpaces:
+            summary: Название из нескольких слов
+            value:
+              name: Спортивное питание
+  responses:
+    "201":
+      description: Категория успешно создана
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Category.yaml
+          example:
+            id: 345e6789-e89b-12d3-a456-426614174004
+            name: Спортпит
+            isSystem: false
+    "400":
+      $ref: ../../common/errors/BadRequest.yaml
+    "409":
+      description: Конфликт при создании категории (дубликат названия, превышен лимит или конфликт ключа идемпотентности)
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          examples:
+            nameAlreadyExists:
+              summary: Категория с таким названием уже существует
+              value:
+                code: CATEGORY_NAME_ALREADY_EXISTS
+                message: Категория с таким названием уже существует
+                requestId: req_cat1
+            limitExceeded:
+              summary: Превышен лимит пользовательских категорий
+              value:
+                code: CATEGORY_LIMIT_EXCEEDED
+                message: Достигнут максимум пользовательских категорий (100)
+                requestId: req_cat2
+            idempotencyKeyConflict:
+              summary: Конфликт ключа идемпотентности
+              value:
+                code: IDEMPOTENCY_KEY_CONFLICT
+                message: Ключ идемпотентности уже использован с другими параметрами запроса
+                requestId: req_cat3
+    "429":
+      $ref: ../../common/errors/TooManyRequests.yaml
+    "500":
+      $ref: ../../common/errors/InternalServerError.yaml
+  security: []

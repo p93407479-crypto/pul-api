@@ -1,0 +1,40 @@
+type: object
+description: |
+  Данные для частичного обновления ингредиента.
+  Передаются только те поля, которые нужно изменить (минимум одно поле).
+minProperties: 1
+properties:
+  name:
+    type: string
+    minLength: 1
+    maxLength: 200
+    pattern: \S
+    description: Новое название ингредиента. Не может быть пустым или состоять только из пробелов; должно быть уникальным.
+    example: Молоко цельное 3.2%
+  categoryId:
+    type: string
+    format: uuid
+    description: ID существующей системной или пользовательской категории
+    example: 123e4567-e89b-12d3-a456-426614174000
+  baseUnit:
+    $ref: ./enums/BaseUnit.yaml
+  nutrition:
+    $ref: ./Nutrition.yaml
+  servingSizes:
+    type: array
+    description: Новый список дополнительных единиц измерения. Полностью заменяет существующий список.
+    items:
+      $ref: ./ServingSize.yaml
+    example:
+      - unit: glass
+        amount: 250
+  photoUploadId:
+    type:
+      - string
+      - "null"
+    format: uuid
+    description: |
+      Идентификатор новой загрузки фотографии (из `POST /media/uploads` с `purpose: ingredient_photo`) для замены фото,
+      или `null` для удаления текущей фотографии (`photoUrl` станет `null`).
+      Если поле не передано, текущая фотография не изменяется.
+    example: 123e4567-e89b-12d3-a456-426614174002

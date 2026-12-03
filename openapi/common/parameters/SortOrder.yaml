@@ -1,0 +1,15 @@
+name: order
+in: query
+required: false
+description: |
+  Направление сортировки.
+  - `asc` — по возрастанию
+  - `desc` — по убыванию
+
+  Если параметр не передан, используется дефолтное направление, зависящее от выбранного поля `sort`.
+schema:
+  type: string
+  enum:
+    - asc
+    - desc
+example: asc

@@ -1,0 +1,6 @@
+type: string
+description: Базовая единица измерения ингредиента (граммы или миллилитры)
+enum:
+  - g
+  - ml
+example: g

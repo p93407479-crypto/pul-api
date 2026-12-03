@@ -1,0 +1,78 @@
+post:
+  tags:
+    - Media
+  summary: Создать сессию загрузки медиафайла
+  description: |
+    Создаёт сессию загрузки со статусом `pending` и возвращает временный presigned PUT URL
+    для прямой загрузки файла в S3, минуя API.
+
+    **Флоу загрузки:**
+    1. Клиент вызывает `POST /media/uploads` с `purpose`, `contentType` и `contentLength`.
+    2. Клиент загружает файл через `PUT` напрямую на `uploadUrl`, передавая все заголовки из `headers`.
+    3. Клиент передаёт полученный `uploadId` в целевую доменную операцию (например, `photoUploadId` в `POST /ingredients` или `PATCH /ingredients/{ingredientId}`).
+    4. Сервер проверяет наличие и валидность файла в S3 и привязывает его к сущности. Неиспользованные файлы очищаются фоновым воркером.
+
+    **Требования:**
+    - Поддерживаемые MIME-типы для `ingredient_photo`: `image/jpeg`, `image/png`, `image/webp`
+    - Максимальный размер файла: 10 МБ (`10485760` байт)
+  operationId: createMediaUpload
+  parameters:
+    - $ref: ../../common/parameters/IdempotencyKey.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/CreateMediaUploadRequest.yaml
+        example:
+          purpose: ingredient_photo
+          contentType: image/jpeg
+          contentLength: 245760
+  responses:
+    "201":
+      description: Сессия загрузки успешно создана
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/CreateMediaUploadResponse.yaml
+          example:
+            uploadId: 123e4567-e89b-12d3-a456-426614174002
+            uploadUrl: https://storage.pul.app/uploads/ingredients/123e4567-e89b-12d3-a456-426614174002.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=300
+            expiresAt: "2026-12-02T15:15:00Z"
+            headers:
+              Content-Type: image/jpeg
+              Content-Length: "245760"
+    "400":
+      description: Некорректные параметры загрузки (неподдерживаемый тип или превышен размер файла)
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          examples:
+            unsupportedContentType:
+              summary: Неподдерживаемый MIME-тип
+              value:
+                code: UNSUPPORTED_MEDIA_TYPE
+                message: Неподдерживаемый MIME-тип файла
+                requestId: req_med01
+            fileTooLarge:
+              summary: Превышен максимальный размер файла
+              value:
+                code: FILE_TOO_LARGE
+                message: Максимальный размер файла — 10 МБ
+                requestId: req_med02
+    "409":
+      description: Ключ идемпотентности уже использован с другим телом запроса
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          example:
+            code: IDEMPOTENCY_KEY_CONFLICT
+            message: Ключ идемпотентности уже использован с другими параметрами запроса
+            requestId: req_med03
+    "429":
+      $ref: ../../common/errors/TooManyRequests.yaml
+    "500":
+      $ref: ../../common/errors/InternalServerError.yaml
+  security: []

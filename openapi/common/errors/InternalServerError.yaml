@@ -1,0 +1,9 @@
+description: Внутренняя ошибка сервера
+content:
+  application/json:
+    schema:
+      $ref: ./ErrorResponse.yaml
+    example:
+      code: INTERNAL_SERVER_ERROR
+      message: Внутренняя ошибка сервера
+      requestId: req_err500

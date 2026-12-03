@@ -1,0 +1,26 @@
+{
+  "name": "pul-api",
+  "version": "1.0.0",
+  "description": "Репозиторий контрактов REST API проекта Pul на базе OpenAPI 3.1",
+  "private": true,
+  "scripts": {
+    "lint:redocly": "redocly lint openapi/openapi.yaml --config .redocly.yaml",
+    "lint:spectral": "spectral lint openapi/openapi.yaml -r .spectral.yaml",
+    "bundle": "node -e \"require('fs').mkdirSync('dist', { recursive: true })\" && redocly bundle openapi/openapi.yaml --output dist/openapi.yaml",
+    "bundle:json": "node -e \"require('fs').mkdirSync('dist', { recursive: true })\" && redocly bundle openapi/openapi.yaml --ext json --output dist/openapi.json",
+    "docs:html": "node -e \"require('fs').mkdirSync('dist', { recursive: true })\" && redocly build-docs openapi/openapi.yaml --output dist/swagger.html",
+    "docs": "npm run bundle && npm run bundle:json && npm run docs:html",
+    "check": "npm run lint:redocly && npm run lint:spectral && npm run docs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=20.19.0 <21 || >=22.12.0",
+    "npm": ">=10"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^2.26.0",
+    "@stoplight/spectral-cli": "^6.15.0"
+  }
+}

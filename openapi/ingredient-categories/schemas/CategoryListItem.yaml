@@ -1,0 +1,27 @@
+type: object
+description: Элемент списка категорий с количеством ингредиентов
+required:
+  - id
+  - name
+  - isSystem
+  - ingredientCount
+properties:
+  id:
+    type: string
+    format: uuid
+    description: Уникальный идентификатор категории
+    example: 123e4567-e89b-12d3-a456-426614174000
+  name:
+    type: string
+    description: Название категории
+    example: Молочные продукты
+  isSystem:
+    type: boolean
+    description: Признак системной категории. Системные категории нельзя переименовать или удалить.
+    example: true
+  ingredientCount:
+    type: integer
+    format: int32
+    minimum: 0
+    description: Количество ингредиентов пользователя в этой категории
+    example: 15

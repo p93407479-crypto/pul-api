@@ -1,0 +1,8 @@
+name: filter[categoryId]
+in: query
+required: false
+description: Фильтр по идентификатору категории ингредиентов. Работает совместно с `filter[query]`, `sort` и `order`.
+schema:
+  type: string
+  format: uuid
+example: 123e4567-e89b-12d3-a456-426614174000

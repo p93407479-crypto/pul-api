@@ -1,0 +1,13 @@
+description: Некорректный запрос. Переданные данные не прошли валидацию.
+content:
+  application/json:
+    schema:
+      $ref: ./ErrorResponse.yaml
+    example:
+      code: VALIDATION_ERROR
+      message: Переданные данные не прошли валидацию
+      requestId: req_1a2b3c4d5e6f
+      details:
+        - field: name
+          code: INVALID_VALUE
+          message: Поле не может быть пустым или состоять только из пробелов

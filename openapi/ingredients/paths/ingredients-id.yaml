@@ -1,0 +1,235 @@
+get:
+  tags:
+    - Ingredients
+  summary: Получить ингредиент по ID
+  description: Возвращает полную информацию об ингредиенте, включая категорию, фото и все дополнительные единицы измерения.
+  operationId: getIngredientById
+  parameters:
+    - $ref: ../parameters/IngredientId.yaml
+  responses:
+    "200":
+      description: Ингредиент успешно получен
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Ingredient.yaml
+          example:
+            id: 456e7890-e89b-12d3-a456-426614174001
+            name: Молоко 3.2%
+            photoUrl: https://cdn.pul.app/ingredients/456e7890-e89b-12d3-a456-426614174001/123e4567-e89b-12d3-a456-426614174002.jpg
+            category:
+              id: 123e4567-e89b-12d3-a456-426614174000
+              name: Молочные продукты
+              isSystem: true
+            baseUnit: ml
+            nutrition:
+              calories: 58
+              proteins: 2.8
+              fats: 3.2
+              carbs: 4.7
+            servingSizes:
+              - unit: glass
+                amount: 250
+              - unit: tablespoon
+                amount: 15
+    "404":
+      description: Ингредиент не найден
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          example:
+            code: INGREDIENT_NOT_FOUND
+            message: Ингредиент с указанным ID не найден
+            requestId: req_4d5e6f7g8h9i
+    "429":
+      $ref: ../../common/errors/TooManyRequests.yaml
+    "500":
+      $ref: ../../common/errors/InternalServerError.yaml
+  security: []
+
+patch:
+  tags:
+    - Ingredients
+  summary: Обновить ингредиент
+  description: |
+    Частично обновляет данные ингредиента и возвращает его обновлённую полную карточку.
+    Передаются только те поля, которые нужно изменить.
+
+    **Требования:**
+    - Если передано `name`, оно не может состоять только из пробелов и должно быть уникальным
+    - Если передан `categoryId`, категория должна существовать
+    - Если переданы значения КБЖУ, они должны быть неотрицательными (>= 0)
+    - Если передан `servingSizes`, единицы измерения не должны дублироваться; переданный список полностью заменяет существующий
+    - Если передан `photoUploadId` (UUID), текущее фото заменяется новым; если `photoUploadId: null`, текущее фото удаляется (`photoUrl` становится `null`); если поле не передано — фото не меняется
+  operationId: updateIngredient
+  parameters:
+    - $ref: ../parameters/IngredientId.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/UpdateIngredientRequest.yaml
+        examples:
+          updateName:
+            summary: Обновление только названия
+            value:
+              name: Молоко цельное 3.2%
+          replacePhoto:
+            summary: Замена фотографии
+            value:
+              photoUploadId: 987e6543-e89b-12d3-a456-426614174099
+          removePhoto:
+            summary: Удаление фотографии
+            value:
+              photoUploadId: null
+          updateNutritionAndServings:
+            summary: Обновление КБЖУ и единиц измерения
+            value:
+              nutrition:
+                calories: 60
+                proteins: 2.9
+                fats: 3.3
+                carbs: 4.8
+              servingSizes:
+                - unit: glass
+                  amount: 200
+  responses:
+    "200":
+      description: Ингредиент успешно обновлён
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Ingredient.yaml
+          example:
+            id: 456e7890-e89b-12d3-a456-426614174001
+            name: Молоко цельное 3.2%
+            photoUrl: https://cdn.pul.app/ingredients/456e7890-e89b-12d3-a456-426614174001/987e6543-e89b-12d3-a456-426614174099.jpg
+            category:
+              id: 123e4567-e89b-12d3-a456-426614174000
+              name: Молочные продукты
+              isSystem: true
+            baseUnit: ml
+            nutrition:
+              calories: 60
+              proteins: 2.9
+              fats: 3.3
+              carbs: 4.8
+            servingSizes:
+              - unit: glass
+                amount: 200
+    "400":
+      description: Некорректный запрос. Переданные данные или загруженное изображение не прошли валидацию.
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          examples:
+            validationError:
+              summary: Ошибка валидации поля
+              value:
+                code: VALIDATION_ERROR
+                message: Переданные данные не прошли валидацию
+                requestId: req_1a2b3c4d5e6f
+                details:
+                  - field: nutrition.calories
+                    code: VALUE_TOO_SMALL
+                    message: Значение калорий не может быть отрицательным
+            duplicateServingSize:
+              summary: Дублирующиеся единицы измерения
+              value:
+                code: DUPLICATE_SERVING_SIZE
+                message: Нельзя добавить одну и ту же единицу измерения дважды
+                requestId: req_2b3c4d5e6f7g
+            invalidImageContent:
+              summary: Некорректное изображение
+              value:
+                code: INVALID_IMAGE_CONTENT
+                message: Содержимое загруженного файла не соответствует допустимому формату изображения
+                requestId: req_img02
+    "404":
+      description: Ингредиент, категория или сессия загрузки фото не найдены
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          examples:
+            ingredientNotFound:
+              summary: Ингредиент не найден
+              value:
+                code: INGREDIENT_NOT_FOUND
+                message: Ингредиент с указанным ID не найден
+                requestId: req_4d5e6f7g8h9i
+            categoryNotFound:
+              summary: Категория не найдена
+              value:
+                code: CATEGORY_NOT_FOUND
+                message: Категория с указанным ID не найдена
+                requestId: req_abc124
+            uploadNotFound:
+              summary: Сессия загрузки не найдена
+              value:
+                code: UPLOAD_NOT_FOUND
+                message: Сессия загрузки с указанным ID не найдена
+                requestId: req_upl04
+    "409":
+      description: Конфликт при обновлении ингредиента (дубликат названия или состояние загрузки в S3)
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          examples:
+            nameAlreadyExists:
+              summary: Ингредиент с таким названием уже существует
+              value:
+                code: INGREDIENT_NAME_ALREADY_EXISTS
+                message: Ингредиент с таким названием уже существует
+                requestId: req_6f7g8h9i0j1k
+            uploadExpired:
+              summary: Срок действия сессии загрузки истёк
+              value:
+                code: UPLOAD_EXPIRED
+                message: Срок действия сессии загрузки истёк
+                requestId: req_upl05
+            uploadFileNotFound:
+              summary: Файл ещё не загружен в S3
+              value:
+                code: UPLOAD_FILE_NOT_FOUND
+                message: Файл для указанной сессии загрузки не найден в хранилище
+                requestId: req_upl06
+    "429":
+      $ref: ../../common/errors/TooManyRequests.yaml
+    "500":
+      $ref: ../../common/errors/InternalServerError.yaml
+  security: []
+
+delete:
+  tags:
+    - Ingredients
+  summary: Удалить ингредиент
+  description: |
+    Удаляет ингредиент из каталога пользователя.
+
+    **Важно:** Перед удалением клиент должен запросить подтверждение у пользователя.
+  operationId: deleteIngredient
+  parameters:
+    - $ref: ../parameters/IngredientId.yaml
+  responses:
+    "204":
+      description: Ингредиент успешно удалён
+    "404":
+      description: Ингредиент не найден
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          example:
+            code: INGREDIENT_NOT_FOUND
+            message: Ингредиент с указанным ID не найден
+            requestId: req_4d5e6f7g8h9i
+    "429":
+      $ref: ../../common/errors/TooManyRequests.yaml
+    "500":
+      $ref: ../../common/errors/InternalServerError.yaml
+  security: []

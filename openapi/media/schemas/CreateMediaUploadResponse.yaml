@@ -1,0 +1,31 @@
+type: object
+description: Данные для прямой загрузки файла в объектное хранилище по presigned PUT URL
+required:
+  - uploadId
+  - uploadUrl
+  - expiresAt
+  - headers
+properties:
+  uploadId:
+    type: string
+    format: uuid
+    description: Идентификатор загрузки. Передаётся в доменную операцию (например, `photoUploadId` при создании/обновлении ингредиента).
+    example: 123e4567-e89b-12d3-a456-426614174002
+  uploadUrl:
+    type: string
+    format: uri
+    description: Временный presigned PUT URL для прямой загрузки файла в S3
+    example: https://storage.pul.app/uploads/ingredients/123e4567-e89b-12d3-a456-426614174002.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=300
+  expiresAt:
+    type: string
+    format: date-time
+    description: Время истечения срока действия `uploadUrl` (ISO 8601 UTC)
+    example: "2026-12-02T15:15:00Z"
+  headers:
+    type: object
+    description: Обязательные HTTP-заголовки, которые клиент должен передать в `PUT`-запросе на `uploadUrl`
+    additionalProperties:
+      type: string
+    example:
+      Content-Type: image/jpeg
+      Content-Length: "245760"

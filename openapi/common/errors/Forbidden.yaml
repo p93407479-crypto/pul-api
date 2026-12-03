@@ -1,0 +1,9 @@
+description: Операция запрещена
+content:
+  application/json:
+    schema:
+      $ref: ./ErrorResponse.yaml
+    example:
+      code: FORBIDDEN
+      message: Недостаточно прав для выполнения операции
+      requestId: req_forb01

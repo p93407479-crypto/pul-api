@@ -1,0 +1,23 @@
+name: sort
+in: query
+required: false
+description: |
+  Поле для сортировки ингредиентов. Направление задаётся параметром `order`.
+  При сортировке по КБЖУ группировка по категориям не применяется.
+
+  **Дефолтное направление `order` (если `order` не передан):**
+  - `name` — по возрастанию (`asc`), по умолчанию; при отсутствии `filter[categoryId]` гарантируется порядок `(category.name, ingredient.name, ingredient.id)`
+  - `calories` — по убыванию (`desc`)
+  - `proteins` — по убыванию (`desc`)
+  - `fats` — по убыванию (`desc`)
+  - `carbs` — по убыванию (`desc`)
+schema:
+  type: string
+  enum:
+    - name
+    - calories
+    - proteins
+    - fats
+    - carbs
+  default: name
+example: name

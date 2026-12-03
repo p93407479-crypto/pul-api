@@ -1,0 +1,18 @@
+description: Превышен лимит запросов. Повторите попытку позже.
+headers:
+  Retry-After:
+    description: Количество секунд, через которое можно повторить запрос
+    required: true
+    schema:
+      type: integer
+      format: int32
+      minimum: 1
+      example: 60
+content:
+  application/json:
+    schema:
+      $ref: ./ErrorResponse.yaml
+    example:
+      code: RATE_LIMIT_EXCEEDED
+      message: Превышен лимит запросов. Повторите попытку позже
+      requestId: req_rate01

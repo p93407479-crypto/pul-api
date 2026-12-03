@@ -1,0 +1,9 @@
+description: Запрашиваемый ресурс не найден
+content:
+  application/json:
+    schema:
+      $ref: ./ErrorResponse.yaml
+    example:
+      code: NOT_FOUND
+      message: Запрашиваемый ресурс не найден
+      requestId: req_4d5e6f7g8h9i
