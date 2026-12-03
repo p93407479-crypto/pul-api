@@ -1,0 +1,14 @@
+type: object
+description: Дополнительная единица измерения ингредиента и её эквивалент в базовых единицах
+required:
+  - unit
+  - amount
+properties:
+  unit:
+    $ref: ./enums/MeasurementUnit.yaml
+  amount:
+    type: number
+    format: double
+    description: Количество базовых единиц (г или мл), строго больше 0
+    exclusiveMinimum: 0
+    example: 60

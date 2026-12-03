@@ -1,0 +1,13 @@
+extends:
+  - spectral:oas
+
+rules:
+  info-contact: off
+  info-description: warn
+  oas3-api-servers: warn
+  operation-description: warn
+  operation-operationId: error
+  operation-tags: error
+  operation-success-response: error
+  # Spectral bug: $ref at path item level incorrectly flagged as unevaluated property in OAS 3.1
+  oas3-schema: off

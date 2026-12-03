@@ -1,0 +1,7 @@
+name: cursor
+in: query
+required: false
+description: Непрозрачный курсор для получения следующей страницы данных (из `pagination.nextCursor` предыдущего ответа)
+schema:
+  type: string
+example: eyJpZCI6IjU2N2U4OTAxLWU4OWItMTJkMy1hNDU2LTQyNjYxNDE3NDAwMiJ9

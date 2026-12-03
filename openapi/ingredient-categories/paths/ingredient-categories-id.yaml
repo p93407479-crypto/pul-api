@@ -1,0 +1,124 @@
+patch:
+  tags:
+    - Categories
+  summary: Переименовать пользовательскую категорию
+  description: |
+    Изменяет название пользовательской категории и возвращает обновлённый объект категории.
+
+    **Требования:**
+    - Системную категорию (`isSystem: true`) переименовать нельзя (`403 SYSTEM_CATEGORY_IMMUTABLE`)
+    - Новое название не может быть пустым или состоять только из пробелов
+    - Новое название должно быть уникальным среди системных и пользовательских категорий
+
+    **Важно:** Если в категории есть ингредиенты, клиент должен уведомить пользователя перед сохранением.
+  operationId: updateCategory
+  parameters:
+    - $ref: ../parameters/CategoryId.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/UpdateCategoryRequest.yaml
+        example:
+          name: Спортивное питание
+  responses:
+    "200":
+      description: Категория успешно переименована
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Category.yaml
+          example:
+            id: 345e6789-e89b-12d3-a456-426614174004
+            name: Спортивное питание
+            isSystem: false
+    "400":
+      $ref: ../../common/errors/BadRequest.yaml
+    "403":
+      description: Нельзя переименовать системную категорию
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          example:
+            code: SYSTEM_CATEGORY_IMMUTABLE
+            message: Системную категорию нельзя переименовать
+            requestId: req_cat4
+    "404":
+      description: Категория не найдена
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          example:
+            code: CATEGORY_NOT_FOUND
+            message: Категория с указанным ID не найдена
+            requestId: req_cat5
+    "409":
+      description: Категория с таким названием уже существует
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          example:
+            code: CATEGORY_NAME_ALREADY_EXISTS
+            message: Категория с таким названием уже существует
+            requestId: req_cat6
+    "429":
+      $ref: ../../common/errors/TooManyRequests.yaml
+    "500":
+      $ref: ../../common/errors/InternalServerError.yaml
+  security: []
+
+delete:
+  tags:
+    - Categories
+  summary: Удалить пользовательскую категорию
+  description: |
+    Удаляет пользовательскую категорию.
+
+    **Требования:**
+    - Системную категорию (`isSystem: true`) удалить нельзя (`403 SYSTEM_CATEGORY_IMMUTABLE`)
+    - Категория должна быть пустой (не содержать ингредиентов)
+  operationId: deleteCategory
+  parameters:
+    - $ref: ../parameters/CategoryId.yaml
+  responses:
+    "204":
+      description: Категория успешно удалена
+    "403":
+      description: Нельзя удалить системную категорию
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          example:
+            code: SYSTEM_CATEGORY_IMMUTABLE
+            message: Системную категорию нельзя удалить
+            requestId: req_cat7
+    "404":
+      description: Категория не найдена
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          example:
+            code: CATEGORY_NOT_FOUND
+            message: Категория с указанным ID не найдена
+            requestId: req_cat8
+    "409":
+      description: Категория содержит ингредиенты и не может быть удалена
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          example:
+            code: CATEGORY_NOT_EMPTY
+            message: Невозможно удалить категорию, так как в ней есть ингредиенты
+            requestId: req_cat9
+    "429":
+      $ref: ../../common/errors/TooManyRequests.yaml
+    "500":
+      $ref: ../../common/errors/InternalServerError.yaml
+  security: []

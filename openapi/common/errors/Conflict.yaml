@@ -1,0 +1,9 @@
+description: Конфликт состояния ресурса
+content:
+  application/json:
+    schema:
+      $ref: ./ErrorResponse.yaml
+    example:
+      code: CONFLICT
+      message: Конфликт при обработке запроса
+      requestId: req_conf01

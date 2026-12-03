@@ -1,0 +1,240 @@
+get:
+  tags:
+    - Ingredients
+  summary: Получить список ингредиентов
+  description: |
+    Возвращает список ингредиентов с поддержкой cursor-based пагинации, фильтрации, сортировки и поиска.
+
+    **Правила работы параметров:**
+    - Все параметры (`filter[query]`, `filter[categoryId]`, `sort`, `order`) опциональны и могут использоваться как по отдельности, так и в любой комбинации.
+    - `filter[query]` ищет по частичному совпадению в названии без учёта регистра; пустой запрос (или из пробелов) не ограничивает выдачу.
+    - Дефолтное направление `order` зависит от `sort`: для `name` — `asc`, для КБЖУ (`calories`, `proteins`, `fats`, `carbs`) — `desc`.
+    - При `sort=name` без `filter[categoryId]` сервер гарантирует детерминированный порядок `(category.name, ingredient.name, ingredient.id)` для стабильной группировки по категориям между страницами курсора.
+    - При сортировке по КБЖУ или при наличии `filter[categoryId]` группировка по категориям не применяется (плоский список с tie-breaker по `ingredient.id`).
+  operationId: listIngredients
+  parameters:
+    - $ref: ../../common/parameters/Limit.yaml
+    - $ref: ../../common/parameters/Cursor.yaml
+    - $ref: ../parameters/IngredientSort.yaml
+    - $ref: ../../common/parameters/SortOrder.yaml
+    - $ref: ../parameters/FilterCategoryId.yaml
+    - $ref: ../parameters/FilterQuery.yaml
+  responses:
+    "200":
+      description: Список ингредиентов успешно получен
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/IngredientsListResponse.yaml
+          examples:
+            default:
+              summary: Стандартный ответ со списком
+              value:
+                data:
+                  - id: 456e7890-e89b-12d3-a456-426614174001
+                    name: Молоко 3.2%
+                    photoUrl: https://cdn.pul.app/ingredients/456e7890-e89b-12d3-a456-426614174001/123e4567-e89b-12d3-a456-426614174002.jpg
+                    category:
+                      id: 123e4567-e89b-12d3-a456-426614174000
+                      name: Молочные продукты
+                      isSystem: true
+                    baseUnit: ml
+                    nutrition:
+                      calories: 58
+                      proteins: 2.8
+                      fats: 3.2
+                      carbs: 4.7
+                  - id: 567e8901-e89b-12d3-a456-426614174002
+                    name: Творог 9%
+                    photoUrl: null
+                    category:
+                      id: 123e4567-e89b-12d3-a456-426614174000
+                      name: Молочные продукты
+                      isSystem: true
+                    baseUnit: g
+                    nutrition:
+                      calories: 159
+                      proteins: 16.7
+                      fats: 9.0
+                      carbs: 2.0
+                pagination:
+                  nextCursor: eyJpZCI6IjU2N2U4OTAxLWU4OWItMTJkMy1hNDU2LTQyNjYxNDE3NDAwMiJ9
+                  hasMore: true
+            emptyList:
+              summary: Пустой список
+              value:
+                data: []
+                pagination:
+                  nextCursor: null
+                  hasMore: false
+    "400":
+      $ref: ../../common/errors/BadRequest.yaml
+    "429":
+      $ref: ../../common/errors/TooManyRequests.yaml
+    "500":
+      $ref: ../../common/errors/InternalServerError.yaml
+  security: []
+
+post:
+  tags:
+    - Ingredients
+  summary: Создать новый ингредиент
+  description: |
+    Создаёт новый ингредиент и возвращает его полную карточку.
+    Если передан `photoUploadId`, сервер проверяет загруженный файл в S3, привязывает его к ингредиенту
+    и возвращает итоговый неизменяемый `photoUrl`.
+
+    **Требования:**
+    - Название не может быть пустым или состоять только из пробелов и должно быть уникальным в каталоге пользователя
+    - Категория с указанным `categoryId` должна существовать (системная или пользовательская)
+    - Все значения КБЖУ должны быть неотрицательными (>= 0)
+    - Единицы измерения в `servingSizes` не должны дублироваться, `amount` > 0
+    - Если передан `photoUploadId`, сессия загрузки должна существовать с `purpose: ingredient_photo`, быть не просроченной, и файл должен быть загружен в S3
+  operationId: createIngredient
+  parameters:
+    - $ref: ../../common/parameters/IdempotencyKey.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/CreateIngredientRequest.yaml
+        examples:
+          withPhotoAndServingSizes:
+            summary: Ингредиент с фото и дополнительными единицами измерения
+            value:
+              name: Молоко 3.2%
+              categoryId: 123e4567-e89b-12d3-a456-426614174000
+              baseUnit: ml
+              nutrition:
+                calories: 58
+                proteins: 2.8
+                fats: 3.2
+                carbs: 4.7
+              servingSizes:
+                - unit: glass
+                  amount: 250
+                - unit: tablespoon
+                  amount: 15
+              photoUploadId: 123e4567-e89b-12d3-a456-426614174002
+          minimal:
+            summary: Минимальный набор данных (без фото и servingSizes)
+            value:
+              name: Огурец свежий
+              categoryId: 234e5678-e89b-12d3-a456-426614174003
+              baseUnit: g
+              nutrition:
+                calories: 15
+                proteins: 0.8
+                fats: 0.1
+                carbs: 2.8
+  responses:
+    "201":
+      description: Ингредиент успешно создан
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Ingredient.yaml
+          example:
+            id: 456e7890-e89b-12d3-a456-426614174001
+            name: Молоко 3.2%
+            photoUrl: https://cdn.pul.app/ingredients/456e7890-e89b-12d3-a456-426614174001/123e4567-e89b-12d3-a456-426614174002.jpg
+            category:
+              id: 123e4567-e89b-12d3-a456-426614174000
+              name: Молочные продукты
+              isSystem: true
+            baseUnit: ml
+            nutrition:
+              calories: 58
+              proteins: 2.8
+              fats: 3.2
+              carbs: 4.7
+            servingSizes:
+              - unit: glass
+                amount: 250
+              - unit: tablespoon
+                amount: 15
+    "400":
+      description: Некорректный запрос. Переданные данные или загруженное изображение не прошли валидацию.
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          examples:
+            validationError:
+              summary: Ошибка валидации поля
+              value:
+                code: VALIDATION_ERROR
+                message: Переданные данные не прошли валидацию
+                requestId: req_1a2b3c4d5e6f
+                details:
+                  - field: nutrition.calories
+                    code: VALUE_TOO_SMALL
+                    message: Значение калорий не может быть отрицательным
+            duplicateServingSize:
+              summary: Дублирующиеся единицы измерения
+              value:
+                code: DUPLICATE_SERVING_SIZE
+                message: Нельзя добавить одну и ту же единицу измерения дважды
+                requestId: req_2b3c4d5e6f7g
+            invalidImageContent:
+              summary: Загруженный файл не является корректным изображением
+              value:
+                code: INVALID_IMAGE_CONTENT
+                message: Содержимое загруженного файла не соответствует допустимому формату изображения
+                requestId: req_img01
+    "404":
+      description: Категория или сессия загрузки фото не найдены
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          examples:
+            categoryNotFound:
+              summary: Категория не найдена
+              value:
+                code: CATEGORY_NOT_FOUND
+                message: Категория с указанным ID не найдена
+                requestId: req_abc123
+            uploadNotFound:
+              summary: Сессия загрузки не найдена
+              value:
+                code: UPLOAD_NOT_FOUND
+                message: Сессия загрузки с указанным ID не найдена
+                requestId: req_upl01
+    "409":
+      description: Конфликт при создании ингредиента (дубликат названия, состояние загрузки в S3 или ключ идемпотентности)
+      content:
+        application/json:
+          schema:
+            $ref: ../../common/errors/ErrorResponse.yaml
+          examples:
+            nameAlreadyExists:
+              summary: Ингредиент с таким названием уже существует
+              value:
+                code: INGREDIENT_NAME_ALREADY_EXISTS
+                message: Ингредиент с таким названием уже существует
+                requestId: req_6f7g8h9i0j1k
+            uploadExpired:
+              summary: Срок действия сессии загрузки истёк
+              value:
+                code: UPLOAD_EXPIRED
+                message: Срок действия сессии загрузки истёк
+                requestId: req_upl02
+            uploadFileNotFound:
+              summary: Файл ещё не загружен в S3
+              value:
+                code: UPLOAD_FILE_NOT_FOUND
+                message: Файл для указанной сессии загрузки не найден в хранилище
+                requestId: req_upl03
+            idempotencyKeyConflict:
+              summary: Конфликт ключа идемпотентности
+              value:
+                code: IDEMPOTENCY_KEY_CONFLICT
+                message: Ключ идемпотентности уже использован с другими параметрами запроса
+                requestId: req_idem01
+    "429":
+      $ref: ../../common/errors/TooManyRequests.yaml
+    "500":
+      $ref: ../../common/errors/InternalServerError.yaml
+  security: []

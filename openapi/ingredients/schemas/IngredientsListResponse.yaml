@@ -1,0 +1,12 @@
+type: object
+description: Страница списка ингредиентов с cursor-based пагинацией
+required:
+  - data
+  - pagination
+properties:
+  data:
+    type: array
+    items:
+      $ref: ./IngredientListItem.yaml
+  pagination:
+    $ref: ../../common/schemas/PaginationMetadata.yaml

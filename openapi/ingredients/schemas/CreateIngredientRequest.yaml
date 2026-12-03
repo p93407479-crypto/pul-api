@@ -1,0 +1,43 @@
+type: object
+description: Данные для создания нового ингредиента
+required:
+  - name
+  - categoryId
+  - baseUnit
+  - nutrition
+properties:
+  name:
+    type: string
+    minLength: 1
+    maxLength: 200
+    pattern: \S
+    description: Название ингредиента. Не может быть пустым или состоять только из пробелов; должно быть уникальным в каталоге пользователя.
+    example: Молоко 3.2%
+  categoryId:
+    type: string
+    format: uuid
+    description: ID существующей системной или пользовательской категории
+    example: 123e4567-e89b-12d3-a456-426614174000
+  baseUnit:
+    $ref: ./enums/BaseUnit.yaml
+  nutrition:
+    $ref: ./Nutrition.yaml
+  servingSizes:
+    type: array
+    description: Список дополнительных единиц измерения. Единицы не должны дублироваться.
+    items:
+      $ref: ./ServingSize.yaml
+    example:
+      - unit: glass
+        amount: 250
+      - unit: tablespoon
+        amount: 15
+  photoUploadId:
+    type:
+      - string
+      - "null"
+    format: uuid
+    description: |
+      Идентификатор загрузки фотографии, полученный через `POST /media/uploads` (с `purpose: ingredient_photo`)
+      после завершения прямой загрузки файла в S3.
+    example: 123e4567-e89b-12d3-a456-426614174002

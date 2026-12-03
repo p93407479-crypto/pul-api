@@ -1,0 +1,45 @@
+type: object
+description: Полная информация об ингредиенте
+required:
+  - id
+  - name
+  - photoUrl
+  - category
+  - baseUnit
+  - nutrition
+  - servingSizes
+properties:
+  id:
+    type: string
+    format: uuid
+    description: Уникальный идентификатор ингредиента
+    example: 456e7890-e89b-12d3-a456-426614174001
+  name:
+    type: string
+    minLength: 1
+    maxLength: 200
+    description: Название ингредиента
+    example: Молоко 3.2%
+  photoUrl:
+    type:
+      - string
+      - "null"
+    format: uri
+    description: Неизменяемый CDN/S3 URL фотографии ингредиента или `null`, если фото не добавлено
+    example: https://cdn.pul.app/ingredients/456e7890-e89b-12d3-a456-426614174001/123e4567-e89b-12d3-a456-426614174002.jpg
+  category:
+    $ref: ../../ingredient-categories/schemas/Category.yaml
+  baseUnit:
+    $ref: ./enums/BaseUnit.yaml
+  nutrition:
+    $ref: ./Nutrition.yaml
+  servingSizes:
+    type: array
+    description: Список дополнительных единиц измерения с их эквивалентами в базовых единицах
+    items:
+      $ref: ./ServingSize.yaml
+    example:
+      - unit: glass
+        amount: 250
+      - unit: tablespoon
+        amount: 15

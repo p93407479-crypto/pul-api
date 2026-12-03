@@ -1,0 +1,15 @@
+type: object
+description: Деталь ошибки валидации конкретного поля
+properties:
+  field:
+    type: string
+    description: Путь к полю, в котором произошла ошибка
+    example: nutrition.calories
+  code:
+    type: string
+    description: Машинно-читаемый код ошибки валидации
+    example: VALUE_TOO_SMALL
+  message:
+    type: string
+    description: Человекочитаемое описание ошибки для поля
+    example: Значение калорий не может быть отрицательным

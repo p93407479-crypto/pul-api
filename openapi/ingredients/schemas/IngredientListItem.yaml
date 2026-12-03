@@ -1,0 +1,32 @@
+type: object
+description: Элемент списка ингредиентов (краткая информация для каталога)
+required:
+  - id
+  - name
+  - photoUrl
+  - category
+  - baseUnit
+  - nutrition
+properties:
+  id:
+    type: string
+    format: uuid
+    description: Уникальный идентификатор ингредиента
+    example: 456e7890-e89b-12d3-a456-426614174001
+  name:
+    type: string
+    description: Название ингредиента
+    example: Молоко 3.2%
+  photoUrl:
+    type:
+      - string
+      - "null"
+    format: uri
+    description: Неизменяемый CDN/S3 URL фотографии ингредиента или `null`, если фото не добавлено
+    example: https://cdn.pul.app/ingredients/456e7890-e89b-12d3-a456-426614174001/123e4567-e89b-12d3-a456-426614174002.jpg
+  category:
+    $ref: ../../ingredient-categories/schemas/Category.yaml
+  baseUnit:
+    $ref: ./enums/BaseUnit.yaml
+  nutrition:
+    $ref: ./Nutrition.yaml

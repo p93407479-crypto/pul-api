@@ -1,0 +1,56 @@
+openapi: 3.1.0
+info:
+  title: Pul API
+  version: 1.0.0
+  description: |
+    REST API для приложения Pul — системы управления питанием и рецептами.
+
+    ## Возможности
+
+    - Управление личным каталогом ингредиентов с питательной ценностью
+    - Системные и пользовательские категории ингредиентов
+    - Поддержка дополнительных единиц измерения
+    - Прямая загрузка медиафайлов в S3 через presigned URL
+
+  contact:
+    name: API Support
+    email: support@pul.app
+  license:
+    name: Proprietary
+    url: https://pul.app/license
+
+servers:
+  - url: https://api.pul.app/v1
+    description: Production server
+  - url: https://api-dev.pul.app/v1
+    description: Development server
+
+tags:
+  - name: Ingredients
+    description: Управление ингредиентами
+  - name: Categories
+    description: Управление категориями ингредиентов
+  - name: Media
+    description: Прямая загрузка медиафайлов в объектное хранилище
+
+paths:
+  /media/uploads:
+    $ref: ./media/paths/media-uploads.yaml
+  /ingredients:
+    $ref: ./ingredients/paths/ingredients.yaml
+  /ingredients/{ingredientId}:
+    $ref: ./ingredients/paths/ingredients-id.yaml
+  /ingredient-categories:
+    $ref: ./ingredient-categories/paths/ingredient-categories.yaml
+  /ingredient-categories/{categoryId}:
+    $ref: ./ingredient-categories/paths/ingredient-categories-id.yaml
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT токен для авторизации (будет включен на следующих этапах)
+
+security: []

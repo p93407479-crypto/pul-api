@@ -1,0 +1,12 @@
+apis:
+  main:
+    root: ./openapi/openapi.yaml
+
+extends:
+  - recommended
+
+rules:
+  info-license: off
+  info-license-strict: off
+  no-ambiguous-paths: error
+  operation-4xx-response: off

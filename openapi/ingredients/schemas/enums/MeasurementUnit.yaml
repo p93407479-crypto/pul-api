@@ -1,0 +1,15 @@
+type: string
+description: |
+  Дополнительная единица измерения из фиксированного справочника:
+  - `piece` — штука (шт)
+  - `teaspoon` — чайная ложка (ч.л.)
+  - `tablespoon` — столовая ложка (ст.л.)
+  - `glass` — стакан
+  - `pinch` — щепотка
+enum:
+  - piece
+  - teaspoon
+  - tablespoon
+  - glass
+  - pinch
+example: piece

@@ -1,0 +1,9 @@
+description: Требуется авторизация или переданный токен недействителен
+content:
+  application/json:
+    schema:
+      $ref: ./ErrorResponse.yaml
+    example:
+      code: UNAUTHORIZED
+      message: Требуется авторизация
+      requestId: req_auth01

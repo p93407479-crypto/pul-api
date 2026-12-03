@@ -1,0 +1,32 @@
+type: object
+description: Питательная ценность (КБЖУ) на 100 единиц базовой единицы измерения
+required:
+  - calories
+  - proteins
+  - fats
+  - carbs
+properties:
+  calories:
+    type: number
+    format: double
+    description: Калории (ккал)
+    minimum: 0
+    example: 58
+  proteins:
+    type: number
+    format: double
+    description: Белки (г)
+    minimum: 0
+    example: 2.8
+  fats:
+    type: number
+    format: double
+    description: Жиры (г)
+    minimum: 0
+    example: 3.2
+  carbs:
+    type: number
+    format: double
+    description: Углеводы (г)
+    minimum: 0
+    example: 4.7

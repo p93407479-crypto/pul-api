@@ -1,0 +1,11 @@
+name: filter[query]
+in: query
+required: false
+description: |
+  Поисковый запрос для фильтрации по названию ингредиента (частичное совпадение, без учёта регистра).
+  Работает совместно с `filter[categoryId]`, `sort` и `order`.
+  Пустой запрос (или строка из пробелов) не ограничивает выдачу.
+schema:
+  type: string
+  maxLength: 200
+example: молоко
