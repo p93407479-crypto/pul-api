@@ -1,0 +1,36 @@
+[tools]
+node = "22"
+
+[tasks.install]
+description = "Установить npm-зависимости (npm ci)"
+run = "npm ci"
+
+[tasks."lint:redocly"]
+description = "Проверить OpenAPI-схему через Redocly"
+run = "npm run lint:redocly"
+
+[tasks."lint:spectral"]
+description = "Проверить стиль OpenAPI-схемы через Spectral"
+run = "npm run lint:spectral"
+
+[tasks.lint]
+description = "Прогнать все линтеры (Redocly и Spectral)"
+run = [
+  "npm run lint:redocly",
+  "npm run lint:spectral",
+]
+
+[tasks.bundle]
+description = "Собрать bundled OpenAPI в YAML и JSON"
+run = [
+  "npm run bundle",
+  "npm run bundle:json",
+]
+
+[tasks.docs]
+description = "Собрать bundled OpenAPI и HTML-документацию в dist/"
+run = "npm run docs"
+
+[tasks.check]
+description = "Прогнать линтеры и собрать все артефакты OpenAPI"
+run = "npm run check"

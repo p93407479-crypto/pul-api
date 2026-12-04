@@ -20,17 +20,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+      - name: Setup mise
+        uses: jdx/mise-action@v2
 
       - name: Install dependencies
-        run: npm ci
+        run: mise run install
 
       - name: Lint and bundle OpenAPI
-        run: npm run check
+        run: mise run check
 
       - name: Prepare base OpenAPI spec for breaking changes check
         if: github.event_name == 'pull_request'
@@ -39,7 +36,8 @@ jobs:
           git fetch --depth=1 origin "${{ github.base_ref }}"
           if git cat-file -e "origin/${{ github.base_ref }}:openapi/openapi.yaml" 2>/dev/null; then
             git worktree add /tmp/base-repo "origin/${{ github.base_ref }}"
-            npx redocly bundle /tmp/base-repo/openapi/openapi.yaml --output /tmp/base-openapi.yaml
+            npx redocly bundle /tmp/base-repo/openapi/openapi.yaml --output dist/base-openapi.yaml
+            git worktree remove --force /tmp/base-repo
             echo "has_base=true" >> "$GITHUB_OUTPUT"
           else
             echo "Base branch has no openapi/openapi.yaml yet — skipping breaking changes check."
@@ -50,6 +48,6 @@ jobs:
         if: github.event_name == 'pull_request' && steps.base.outputs.has_base == 'true'
         uses: oasdiff/oasdiff-action/breaking@v0
         with:
-          base: /tmp/base-openapi.yaml
+          base: dist/base-openapi.yaml
           revision: dist/openapi.yaml
           fail-on: ERR
